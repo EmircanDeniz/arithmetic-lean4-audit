@@ -1,8 +1,15 @@
-# Quantitative Forensic Audit & Structural Map of the 14.59M-LOC Lean 4 `Arithmetic` Archive
+# Descriptive Statistics & Structural Map of the 14.59M-LOC Lean 4 `Arithmetic` Archive
 
-Quantitative raw-archive forensics, cross-project SHA-256 deduplication (`100,481` → `39,600` unique files), global tactic & metaprogramming census across all `6,004,532` unique lines of code, definitional (`rfl`) Rosetta index, and low-memory (`2.8 GiB` RAM) `Lean v4.34.1` compilation benchmarks for the 15-project `Arithmetic` formalization archive (`https://math.mit.edu/~drew/alpoge-anon-claude/source/`).
+Quantitative descriptive statistics, cross-project SHA-256 deduplication (`100,481` → `39,600` byte-unique files), source-text tactic & metaprogramming counts across `6,004,532` LOC in SHA-256-unique files, definitional (`rfl`) Rosetta index, and `Lean v4.34.1` build timings for the 15-project `Arithmetic` formalization archive (`https://math.mit.edu/~drew/alpoge-anon-claude/source/`, officially known as the **Alpöge–Anonymous–Claude** release).
 
-> **Context & Related Upstream Releases:** For a full identifier-renamed edition and interactive dependency browser, see Andrew V. Sutherland's [`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude); for a streamlined single-tree human-readable rewrite, see Luke Sernau's [`lsernau/abc-lean`](https://github.com/lsernau/abc-lean). This repository provides an independent **raw-tarball quantitative audit** (exact byte-level deduplication ratios, `15×15` cross-project overlap matrix, global proof-tactic fingerprint across all `6.00M` unique LOC, line-locked `project-11` cone decomposition, and commodity-RAM build benchmarks on the unmodified upstream tarballs).
+## Scope & Limitations
+
+- **No Mathematical Soundness or Statement-Fidelity Verification:** This repository does **not** independently verify mathematical correctness, statement fidelity, or full proof-closure soundness in the Lean kernel.
+- **Source-Text Counts, Not Kernel Guarantees:** All hazard counts (`0` `sorry`, `0` `admit`, `0` `native_decide`, etc.) are **regex counts over comment/string-masked source text**, not Lean kernel checks. For independent multi-kernel verification logs and proof closures, see MIT's official verification pages at <https://math.mit.edu/~drew/alpoge-anon-claude/>.
+- **Counting Scripts Not Included:** The raw-archive scanning scripts are not included in this repository, so the aggregate statistics below cannot be reproduced solely from the shell commands listed in Section 5.
+- **Partial Local Builds:** On `project-11`, `Statements.AbcInequalityRationals` (statement-only, importing only `Mathlib`), `P.M23522`, and `P.M56484` were compiled; **`Statements.AbcInequalityRationalsProved` was not compiled** in our recorded run, and no `#print axioms` kernel log (`docs/axioms-project11.log`) is committed here.
+
+> **Context & Related Upstream Releases:** For a full identifier-renamed edition and interactive dependency browser, see Andrew V. Sutherland's [`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude); for a streamlined single-tree human-readable rewrite, see Luke Sernau's [`lsernau/abc-lean`](https://github.com/lsernau/abc-lean).
 
 ---
 
@@ -11,64 +18,78 @@ Quantitative raw-archive forensics, cross-project SHA-256 deduplication (`100,48
 | Field | Verified Value |
 | :--- | :--- |
 | Upstream Source | `https://math.mit.edu/~drew/alpoge-anon-claude/source/` (`Arithmetic_part1of14.tar.gz` .. `Arithmetic_part14of14.tar.gz`) |
-| SHA-256 Manifest | [`SHA256SUMS.txt`](./SHA256SUMS.txt) (14 tarballs) |
+| SHA-256 Manifest | [`SHA256SUMS.txt`](./SHA256SUMS.txt) (14 tarballs; `0` diffs vs. MIT `original/tarballs.sha256` — see [`docs/crosscheck.md`](./docs/crosscheck.md)) |
 | Lean Toolchain | `leanprover/lean4:v4.34.1` |
 | Mathlib Revision | `d13f23b723b8a846827a245b89c10fc7d3f11612` (`8,908` precompiled `.olean` cache files) |
 | Projects Unpacked | `15` (`project-01` .. `project-13`, `project-zeros`, `project-zilber-pink`) |
+| MIT Reconciliation | [`docs/reconciliation.md`](./docs/reconciliation.md) (`100,481` `.lean` files = `100,327` MIT modules + `154` unimported `.lean` files) |
 
 ---
 
-## 2. Headline Quantitative Forensics (Unmodified Raw Tarballs)
+## 2. Counting Definitions
 
-### 2.1 Raw Volume vs. SHA-256 Unique Content (`58.84%` Cross-Project Duplication)
+- **LOC (line count):** Counted by streaming line iteration (`enumerate(f, start=1)` in UTF-8 with replacement), which includes blank lines and any final line lacking a trailing `\n`. It can differ slightly from `wc -l` on files without a trailing newline.
+- **Top-level declaration:** Matched by a line-anchored regex on comment/string-masked code at indentation `≤ 2` (keywords `theorem`, `lemma`, `def`, `axiom`, `structure`, `opaque`, `abbrev`, `inductive`, `class`, `instance`). This is a lightweight lexical scan, not a full Lean 4 parser/AST.
+- **Hazard & tactic counts:** Matched by word-boundary regexes strictly on masked code (nested `/- ... -/` block comments, `--` line comments, `"..."` strings, and `'x'` character literals stripped first). They reflect source-text occurrences, not kernel proof-term usage.
+- **Barrel file:** Top-level aggregator file (`src/Main.lean`, `src/Main2.lean`) in a project.
+- **Effective proof root:** A `src/Statements/*Proved*.lean` bridge file importing and discharging a published statement.
+- **`DEAD%`:** Percentage of a project's `.lean` files unreachable from its barrel imports. Because the release trees are cleaned archives whose modules are wired to the published statements (and the `154` unimported files are tracked separately in MIT's `names/unimported-files.tsv`), `DEAD% = 0.0%` is structurally expected.
 
-| Metric | Raw Archive (15 Projects) | Unique by File SHA-256 | Duplication / Delta |
+---
+
+## 3. Headline Descriptive Statistics (Unmodified Raw Tarballs)
+
+### 3.1 Raw Volume vs. SHA-256-Unique Files
+
+| Metric | Raw Archive (15 Projects) | SHA-256-Unique Files | Difference & Duplication Rate |
 | :--- | ---: | ---: | :--- |
-| `.lean` Source Files | `100,481` | **`39,600`** | `60,881` duplicate file copies (`17,482` shared SHA-256 hashes) |
-| Lines of Code (LOC) | `14,588,931` | **`6,004,532`** | `8,583,993` duplicate lines (**`58.84%`** of raw LOC) |
-| Top-Level Declarations | `1,142,835` | — | Theorems, lemmas, defs, structures, classes, instances |
-| Comment Lines (`--` or `/- -/`) | `0` | **`0`** | Zero comments across all `39,600` unique files |
+| `.lean` Source Files | `100,481` | **`39,600`** | `60,881` duplicate file copies (**`60.59%`** of raw files) |
+| LOC (lines in those files) | `14,588,931` | **`6,004,532`** (LOC in SHA-256-unique files) | `8,584,399` extra LOC (**`58.84%`** of raw LOC) |
+| Top-Level Declarations | `1,142,835` | — | Regex count across raw archive |
+| Comment Lines (`--` or `/- -/`) | `0` | **`0`** | Zero comment lines detected across all `39,600` SHA-256-unique files |
 
-### 2.2 Kernel, Metaprogramming & Option Hygiene (`39,600` Unique Files)
+> **Note on a 406-line internal delta:** `14,588,931 - 6,004,532 = 8,584,399` total extra LOC across duplicate files. An earlier summary field (`cross_project_extra_loc`) recorded `8,583,993` — a difference of **`406` lines** (`0.0028%` of raw LOC; both round to `58.84%`). Because the 14 raw tarballs are not retained on disk here, the root cause (e.g. intra-project duplicate hashes vs. newline handling) has not yet been re-run with `wc -l`.
 
-- **Zero Proof-Bypass Hazards:** `0` `sorry`, `0` `admit`, `0` custom `axiom`, `0` `native_decide`, `0` `unsafe`, `0` `implemented_by`, `0` `extern`, and `0` `csimp`.
-- **Minimal Metaprogramming Footprint:** Zero custom `elab` declarations across the entire 6.00M-LOC unique corpus; only `40` `macro`, `2` `syntax`, and `2` `macro_rules` declarations (short local tactic aliases such as `pb` and `nb` wrapping `apply` + `omega` in `src/P/M32581.lean`).
-- **Statement Layer Hygiene (`119` `src/Statements/*.lean` files = `63` base/definition files + `56` `*Proved*.lean` bridges):**
+### 3.2 Source-Text Hazard & Metaprogramming Counts (`39,600` SHA-256-Unique Files)
+
+- **Regex Hazard Counts (comment/string-masked text, NOT kernel-verified):** `0` `sorry`, `0` `admit`, `0` custom `axiom`, `0` `native_decide`, `0` `unsafe`, `0` `implemented_by`, `0` `extern`, and `0` `csimp`.
+- **Metaprogramming Footprint:** `0` custom `elab` declarations; `40` `macro`, `2` `syntax`, and `2` `macro_rules` declarations (short local tactic aliases such as `pb` and `nb` wrapping `apply` + `omega` in `src/P/M32581.lean`).
+- **Statement Layer (`119` `src/Statements/*.lean` files = `63` base/definition files + `56` `*Proved*.lean` bridges):**
   - Every base `<Conjecture>.lean` statement file imports **only `Mathlib`** (`10` companion `*Definitions.lean` adapter files import `P.M*` modules solely to map pure-Mathlib types to internal scheme/Shimura structures).
   - Option directives across `src/Statements/`: `autoImplicit false` (`87×`), `relaxedAutoImplicit false` (`84×`), `maxSynthPendingDepth 3` (`82×`), `smartUnfolding false` (`13×`), and bounded `maxHeartbeats` (`1,000,000` in `10` occurrences; `1,600,000` max in `2` occurrences).
 
-### 2.3 Global Tactic Fingerprint Across All `6,004,532` Unique LOC
+### 3.3 Source-Text Tactic Counts Across `6,004,532` LOC in SHA-256-Unique Files
 
-Rather than relying on automated proof-search tactics (`aesop` appears only **`17` times** and `grind` **`303` times** in 6.00M unique lines), the proofs proceed almost entirely via dense forward `have` chains (~1 `have` per 6 lines of unique code) closed by algebraic and linear arithmetic decision procedures:
+The proofs rely heavily on dense forward `have` chains closed by algebraic, simplification, and arithmetic automation tactics (`simp`, `linarith`, `nlinarith`, `omega`, `positivity`, `ring`, `norm_num`, `field_simp`, `decide` are all automation tactics). By contrast, general-purpose search/congruence tactics `aesop` (`17`) and `grind` (`303`) appear rarely:
 
-| Tactic | Count (across `39,600` unique files) | Primary Role |
+| Tactic | Count (across `39,600` SHA-256-unique files) | Primary Role |
 | :--- | ---: | :--- |
 | `have` | **996,357** | Forward intermediate lemma stepping |
 | `exact` | **377,819** | Direct term discharge |
-| `simp` | **275,842** | Equational & simp-set normalization |
+| `simp` | **275,842** | Equational & simp-set automation |
 | `obtain` | **240,119** | Existential / conjunction destructuring |
 | `refine` | **196,441** | Partial proof-term construction with holes |
-| `linarith` | **108,537** | Linear arithmetic over $\mathbb{Q}/\mathbb{R}$ |
-| `omega` | **97,233** | Presburger arithmetic over $\mathbb{N}/\mathbb{Z}$ |
-| `ring` | **71,912** | Commutative ring polynomial identities |
-| `simpa` | **63,587** | Simplification closing hypothesis match |
-| `positivity` | **62,521** | Strict/non-negative sign discharge |
-| `norm_num` | **45,576** | Concrete numerical evaluation |
+| `linarith` | **108,537** | Linear arithmetic automation over $\mathbb{Q}/\mathbb{R}$ |
+| `omega` | **97,233** | Presburger arithmetic automation over $\mathbb{N}/\mathbb{Z}$ |
+| `ring` | **71,912** | Commutative ring polynomial identity automation |
+| `simpa` | **63,587** | Simplification automation closing hypothesis match |
+| `positivity` | **62,521** | Sign / non-negativity automation |
+| `norm_num` | **45,576** | Concrete numerical evaluation automation |
 | `calc` | **35,824** | Transitive inequality / equality chains |
-| `nlinarith` | **35,571** | Non-linear arithmetic preprocessing |
+| `nlinarith` | **35,571** | Non-linear arithmetic automation |
 | `rcases` | **29,350** | Recursive case splitting |
 | `apply` | **27,097** | Backward rule application |
-| `field_simp` | **15,830** | Denominator clearing in fields |
+| `field_simp` | **15,830** | Denominator-clearing field automation |
 | `gcongr` | **13,759** | Monotonicity / congruence relational stepping |
 | `linear_combination` | **12,577** | Explicit certificate ring combinations |
-| `decide` | **5,901** | Finite decidable propositions |
-| `tauto` | **421** | Propositional tautologies |
+| `decide` | **5,901** | Finite decidable proposition evaluation |
+| `tauto` | **421** | Propositional tautology automation |
 | `grind` | **303** | Congruence / E-matching automation |
 | `aesop` | **17** | Best-first tree search automation |
 
 ---
 
-## 3. Complete 15-Project Inventory & Cross-Project Overlap Architecture
+## 4. Complete 15-Project Inventory & Cross-Project Overlap Architecture
 
 | Project | `.lean` Files | Total LOC | `src/Statements/` Files | Effective Proof Roots | Statement Cone Coverage | Barrel Unreachable (`DEAD%`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -88,7 +109,7 @@ Rather than relying on automated proof-search tactics (`aesop` appears only **`1
 | `project-13` | 3,176 | 499,039 | 4 | 2 | 100.0% | 0.0% |
 | `project-11` | 3,435 | 482,646 | 10 | 5 | 100.0% | 0.0% |
 | **Total (Raw)** | **100,481** | **14,588,931** | **119** | **60** | — | **0.0%** |
-| **Unique (SHA-256)** | **39,600** | **6,004,532** | — | — | — | — |
+| **SHA-256-Unique Files** | **39,600** | **6,004,532** | — | — | — | — |
 
 ### Three-Tier Shared Core
 
@@ -120,51 +141,38 @@ pzilbe    33%  12%  15%  10%   7%  15%   6%   6%   4%   6%   1%   4%   1%    18%
 
 ---
 
-## 4. Repository Contents
+## 5. Repository Contents & Build Notes
 
-- **[`ABC_STRUCTURAL_MAP.md`](./ABC_STRUCTURAL_MAP.md)** — Line-locked structural anatomy of `project-11` (`AbcInequalityRationals`), documenting:
-  - The **`2,509`-file (`324,499`-LOC) universal cone** shared by all five theorems in `project-11` (`AbcInequalityRationals` adds `0` exclusive proof files beyond its `2` `Statements` files; `EffectiveRoth` adds only `44` files / `7,486` LOC).
-  - Two companion theorems proved in `src/P/M51623.lean` alongside rational `abc` (`w319647` uniform triple-logarithmic bound $\log c - \log\operatorname{rad}(abc) \le \frac{12\log c}{\log_2\log_2\log_2 c - 78}$, and `w230949` height-2 exponential tower bound over degree-$d$ number fields).
-  - Line-locked breakdown of the characteristic-$p$ Witt vector vanishing engine (`src/P/M56484.lean`: `w664217`, `w783971`, inductive `null` filtration, `v285448`, `w763284`) and its three lower-layer pillars (`M71008.lean`, `M52671.lean`, `M58801.lean`).
-- **[`ROSETTA_STATEMENTS.md`](./ROSETTA_STATEMENTS.md)** — Cross-project index of all `119` `src/Statements/*.lean` modules and `435` definitional (`rfl`) mappings between human-readable statement symbols and internal obfuscated identifiers (`w*` / `v*`).
+- **[`ABC_STRUCTURAL_MAP.md`](./ABC_STRUCTURAL_MAP.md)** — Line-locked structural map of `project-11` (`AbcInequalityRationals`), its `2,509`-file universal core (`+ 2` `Statements` files = `2,511` files / `324,565` LOC), two companion theorems in `src/P/M51623.lean` (`w319647`, `w230949`), and the characteristic-$p$ Witt vector vanishing engine (`src/P/M56484.lean`).
+- **[`ROSETTA_STATEMENTS.md`](./ROSETTA_STATEMENTS.md)** — Cross-project index of `119` `src/Statements/*.lean` modules and `435` definitional (`rfl`) mappings.
 - **[`SHA256SUMS.txt`](./SHA256SUMS.txt)** — Exact SHA-256 checksums for `Arithmetic_part1of14.tar.gz` through `Arithmetic_part14of14.tar.gz`.
-- **[`verify_project11.lean`](./verify_project11.lean)** — Standalone Lean 4 `#print axioms` verification file checking `AbcInequalityRationals.Statement`, `w439130.w398142`, `w439130.w319647`, `w439130.w230949`, and `w439130.w873140.w794403`.
+- **[`verify_project11.lean`](./verify_project11.lean)** — Example `#print axioms` check file covering **`AbcInequalityRationals` (1 of 5 target theorems in `project-11`)** plus `w319647`, `w230949`, and `w873140.w794403`. `#check` is used on `Prop` definitions; `#print axioms` is applied only to proof theorems. **Not yet executed with a committed log in this repo.**
+- **[`docs/reconciliation.md`](./docs/reconciliation.md)** — Reconciliation against MIT's `100,327`-module and `2,511`-file `AbcInequalityRationals` cone counts.
+- **[`docs/crosscheck.md`](./docs/crosscheck.md)** — Exact diff between `SHA256SUMS.txt` and MIT's `original/tarballs.sha256`.
+- **[`LICENSE`](./LICENSE)** — CC BY 4.0 for documentation; MIT for Lean snippet files.
 
----
+### Observed Build Benchmarks (Single Run, 8 vCPU x86_64 Linux Cloud VM, `leanprover/lean4:v4.34.1`)
 
-## 5. Commodity-RAM Mechanical Reproduction (`Lean v4.34.1`, `< 3 GiB` RAM)
+- **Environment:** 8 vCPU x86_64 Linux cloud VM (`50 GiB` RAM); exact CPU model string was not recorded.
+- **Measurement:** Wall/CPU times from shell `time`; resident memory observed via `free -h` (**not** `/usr/bin/time -v` max-RSS). Each target was run **once** (`n = 1`) with the precompiled **Mathlib cache (`8,908` files)** fetched via `lake exe cache get`.
+- **Scope note:** `Statements.AbcInequalityRationals` is the **statement-only module** (49 lines, importing only `Mathlib`), so its `8,924` jobs are almost entirely Mathlib cache replay rather than the `abc` proof. **`Statements.AbcInequalityRationalsProved` was not built** in this run.
 
-All targets compile directly from the unmodified upstream MIT tarballs on an 8-core x86_64 Linux machine within **`2.8 GiB` peak resident RAM**:
+| Target | Scope | Total Lake Jobs | Wall Time (`real`) | CPU Time (`user` + `sys`) | Parallelism | Observed RAM (`free -h`) |
+| :--- | :--- | ---: | ---: | ---: | :--- | ---: |
+| `Statements.AbcInequalityRationals` | Statement only (Mathlib only) | `8,924 / 8,924` | `30.95s` | — | — | `2.1 GiB` |
+| `P.M23522` | `abc` + companion proposition defs | `8,927 / 8,927` | `24.80s` | — | — | `2.0 GiB` |
+| `P.M56484` (`11.0s`; `P.M52671` `5.2s`, `P.M71008` `4.1s`) | Internal Witt vanishing core | `9,823 / 9,823` | `21m 39.29s` | `123m 44.15s` + `14m 48.56s` | `5.71×` `user/wall`; `6.40×` `(user+sys)/wall` | **`2.8 GiB`** |
+
+### Reproduction Commands (Upstream Tarballs + Lake)
 
 ```bash
-# 1. Download and verify all 14 upstream tarballs
 BASE="https://math.mit.edu/~drew/alpoge-anon-claude/source"
-for i in $(seq 1 14); do
-  curl -fLO "${BASE}/Arithmetic_part${i}of14.tar.gz"
-done
+for i in $(seq 1 14); do curl -fLO "${BASE}/Arithmetic_part${i}of14.tar.gz"; done
 sha256sum -c SHA256SUMS.txt
-
-# 2. Extract into a single workspace
-for i in $(seq 1 14); do
-  tar -xzf "Arithmetic_part${i}of14.tar.gz"
-done
-
-# 3. Fetch precompiled Mathlib cache (8,908 files) and compile project-11 cones
+for i in $(seq 1 14); do tar -xzf "Arithmetic_part${i}of14.tar.gz"; done
 cd Arithmetic/project-11
 lake exe cache get
-lake build Statements.AbcInequalityRationals
 lake build P.M56484
-lake build P.M51623
-
-# 4. Verify foundational axioms in the Lean 4 kernel
-cp ../../verify_project11.lean ./verify_project11.lean
-lake env lean verify_project11.lean
+# Optional full statement-proof closure (not built in our recorded run):
+# lake build Statements.AbcInequalityRationalsProved
 ```
-
-### Observed Build Benchmarks (8-Core x86_64 Linux, `leanprover/lean4:v4.34.1`)
-
-| Target | Jobs Compiled | Wall Time (`real`) | CPU Time (`user` + `sys`) | Peak Resident RAM |
-| :--- | ---: | ---: | ---: | ---: |
-| `Statements.AbcInequalityRationals` | `8,924 / 8,924` | `30.95s` | — | `2.1 GiB` |
-| `P.M23522` (`abc` + companion propositions) | `8,927 / 8,927` | `24.80s` | — | `2.0 GiB` |
-| `P.M56484` (`11s`; `P.M52671` `5.2s`, `P.M71008` `4.1s`) | `9,823 / 9,823` | `21m 39.29s` | `123m 44.15s` + `14m 48.56s` (~5.7× parallelism) | **`2.8 GiB`** |

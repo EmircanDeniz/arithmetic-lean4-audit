@@ -123,8 +123,9 @@ All five proved statements in `project-11` share an identical **`2,509`-file (`3
 | `src/Statements/ClassGroupsAndFieldsProved.lean` | 3,011 | 408,197 | **493** (`w403962`: 461, `w439130`: 19, `w351061`: 4) | **82,963** | `P.M17999` |
 | **Union (`project-11` full repository)** | **3,435** | **482,646** | — | — | — |
 
-### Live Cone Build Timings (`leanprover/lean4:v4.34.1`, 8 Cores, Mathlib Cache `8,908` Files)
+### Live Build Timings (Single Run, `leanprover/lean4:v4.34.1`, 8 vCPU Cloud VM, Mathlib Cache `8,908` Files)
 
-- `lake build Statements.AbcInequalityRationals`: `8,924 / 8,924` jobs (`30.95s` wall, `2.1 GiB` RAM)
-- `lake build P.M56484`: **`9,823 / 9,823` jobs** in **`21m 39.29s` wall** (`123m 44.15s` user + `14m 48.56s` sys, ~5.7× active parallelism, **`2.8 GiB` peak RAM**; leaf timings: `P.M52671` `5.2s`, `P.M71008` `4.1s`, `P.M56484` `11.0s`).
+- `lake build Statements.AbcInequalityRationals` (**statement-only module, importing only `Mathlib`**): `8,924 / 8,924` jobs (`30.95s` wall, `2.1 GiB` RAM via `free -h`).
+- `lake build P.M56484`: **`9,823 / 9,823` jobs** in **`21m 39.29s` wall** (`123m 44.15s` user + `14m 48.56s` sys, `5.71×` `user/wall` / `6.40×` `(user+sys)/wall`, **`2.8 GiB` observed RAM via `free -h`**; leaf timings: `P.M52671` `5.2s`, `P.M71008` `4.1s`, `P.M56484` `11.0s`).
+- `Statements.AbcInequalityRationalsProved` was **not** compiled in this run.
 
